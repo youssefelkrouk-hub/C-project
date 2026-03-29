@@ -3,32 +3,26 @@
 #include <stdexcept>
 #include <algorithm>
 #include <numeric>
-
 // Constructeur
 PolynomialRegression::PolynomialRegression(int degree, bool fit_intercept)
     : degree_(degree), fit_intercept_(fit_intercept) {
     if (degree_ < 1) throw std::invalid_argument("Degree must be >= 1");
 }
-
 // Transformation polynomiale : [1, x, x^2, ..., x^d]
 Matrix PolynomialRegression::polynomialFeatures(const Matrix& X) const {
     if (X.empty() || X[0].empty())
         throw std::invalid_argument("Empty input matrix");
     if (X[0].size() != 1)
         throw std::invalid_argument("Only 1 feature supported in this naive version");
-
     size_t n = X.size();
     int n_poly = degree_ + 1;
     Matrix X_poly(n, Vector(n_poly));
-
     for (size_t i = 0; i < n; ++i) {
         double x = X[i][0];
         for (int j = 0; j <= degree_; ++j) {
             X_poly[i][j] = std::pow(x, j);
         }
     }
-
-    // Si on ne veut pas d'intercept, on supprime la première colonne
     if (!fit_intercept_) {
         Matrix X_poly_no_int(n, Vector(degree_));
         for (size_t i = 0; i < n; ++i) {
